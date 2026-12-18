@@ -1,3 +1,4 @@
+
 import { MOCK_ADMIN_IDS } from '../config';
 import type { AdminProfile, PaymentStatus, Role } from '../types';
 
@@ -135,7 +136,11 @@ const mockWebAppInstance = createMockWebApp();
 export function isRealTelegramEnvironment(): boolean {
   try {
     const wa = window.Telegram?.WebApp;
-    return Boolean(wa && typeof wa.initData === 'string' && wa.initData.length > 0);
+    return Boolean(
+      wa &&
+      typeof wa.initData === 'string' &&
+      wa.initData.length > 0
+    );
   } catch {
     return false;
   }
@@ -148,6 +153,18 @@ export function getTelegramWebApp(): TelegramWebApp {
   return mockWebAppInstance;
 }
 
+/**
+ * Returns the original Telegram-signed initData string.
+ * Never use initDataUnsafe as backend authentication.
+ */
+export function getTelegramInitData(): string {
+  if (!isRealTelegramEnvironment()) {
+    return '';
+  }
+
+  return window.Telegram?.WebApp?.initData ?? '';
+}
+
 export function initTelegramApp(): { isPreviewMode: boolean } {
   const real = isRealTelegramEnvironment();
   const wa = getTelegramWebApp();
@@ -157,13 +174,18 @@ export function initTelegramApp(): { isPreviewMode: boolean } {
   } catch {
     // No-op
   }
+
   try {
     wa.expand();
   } catch {
     // No-op
   }
+
   try {
-    const bg = wa.themeParams?.bg_color || (wa.colorScheme === 'dark' ? '#17212b' : '#ffffff');
+    const bg =
+      wa.themeParams?.bg_color ||
+      (wa.colorScheme === 'dark' ? '#17212b' : '#ffffff');
+
     wa.setHeaderColor?.(bg);
     wa.setBackgroundColor?.(bg);
   } catch {
@@ -175,8 +197,8 @@ export function initTelegramApp(): { isPreviewMode: boolean } {
 
 export function getTelegramUser(): AdminProfile {
   try {
-    const wa = getTelegramWebApp();
-    const user = wa.initDataUnsafe?.user;
+    const user = getTelegramWebApp().initDataUnsafe?.user;
+
     if (user && user.first_name) {
       return {
         id: user.id,
@@ -189,6 +211,7 @@ export function getTelegramUser(): AdminProfile {
   } catch {
     // Fallback below
   }
+
   return {
     id: 0,
     firstName: 'Guest',
@@ -199,6 +222,7 @@ export function detectInitialRole(): Role {
   if (!isRealTelegramEnvironment()) {
     return 'admin';
   }
+
   const user = getTelegramUser();
   return MOCK_ADMIN_IDS.includes(user.id) ? 'admin' : 'member';
 }
@@ -206,6 +230,7 @@ export function detectInitialRole(): Role {
 export function setClosingConfirmation(enabled: boolean): void {
   try {
     const wa = getTelegramWebApp();
+
     if (enabled) {
       wa.enableClosingConfirmation?.();
     } else {
@@ -216,7 +241,9 @@ export function setClosingConfirmation(enabled: boolean): void {
   }
 }
 
-export function hapticImpact(style: 'light' | 'medium' | 'heavy' = 'light'): void {
+export function hapticImpact(
+  style: 'light' | 'medium' | 'heavy' = 'light'
+): void {
   try {
     getTelegramWebApp().HapticFeedback?.impactOccurred(style);
   } catch {
@@ -224,7 +251,9 @@ export function hapticImpact(style: 'light' | 'medium' | 'heavy' = 'light'): voi
   }
 }
 
-export function hapticNotification(type: 'success' | 'error' | 'warning'): void {
+export function hapticNotification(
+  type: 'success' | 'error' | 'warning'
+): void {
   try {
     getTelegramWebApp().HapticFeedback?.notificationOccurred(type);
   } catch {
@@ -237,6 +266,7 @@ export function syncTelegramBackButton(
   onBack: () => void
 ): () => void {
   const wa = getTelegramWebApp();
+
   try {
     if (visible) {
       wa.BackButton?.show();
@@ -264,16 +294,19 @@ export function openTelegramUrl(
   if (isRealTelegramEnvironment()) {
     try {
       const wa = getTelegramWebApp();
+
       if (url.includes('t.me/')) {
         wa.openTelegramLink?.(url);
       } else {
         wa.openLink?.(url);
       }
+
       return;
     } catch {
       // Fall through to preview callback
     }
   }
+
   onPreviewFallback?.(`Preview mode: would open ${url.replace('https://', '')}`);
 }
 
@@ -289,5 +322,6 @@ export function openExternalUrl(
       // Fall through
     }
   }
+
   onPreviewFallback?.(`Preview mode: would open ${url.replace('https://', '')}`);
 }
