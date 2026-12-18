@@ -1,0 +1,6 @@
+{
+  "name": "GroupPass",
+  "description": "Telegram Mini App for group and channel admins to sell subscription access using Telegram Stars.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
