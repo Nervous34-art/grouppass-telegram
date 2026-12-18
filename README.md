@@ -2,7 +2,7 @@
 
 Mobile-first Telegram Mini App front-end for selling group and channel subscription access using **Telegram Stars (XTR)**.
 
-Built with React, TypeScript, Vite, and Tailwind CSS as a purely static front-end (`dist/`) ready for GitHub Pages subpath deployment.
+Built with React, TypeScript, Vite and Tailwind CSS as a purely static front-end (`dist/`) ready for GitHub Pages subpath deployment.
 
 ## Local Development
 
