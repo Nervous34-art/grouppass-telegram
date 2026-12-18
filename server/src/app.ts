@@ -8,6 +8,7 @@ import { env } from './config/env.js';
 import { telegramAuth } from './middleware/telegram-auth.js';
 import { syncTelegramUser } from './services/user-service.js';
 import { adminRoutes } from './routes/admin.js';
+import { plansRoutes } from './routes/plans.js';
 
 export async function buildApp() {
   const app = Fastify({
@@ -68,7 +69,9 @@ export async function buildApp() {
       };
     },
   );
-await app.register(adminRoutes, { prefix: '/v1/admin' });
+
+  await app.register(adminRoutes, { prefix: '/v1/admin' });
+  await app.register(plansRoutes, { prefix: '/v1/plans' });
 
   return app;
 }
