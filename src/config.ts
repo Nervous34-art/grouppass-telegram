@@ -8,4 +8,4 @@ export const PLATFORM_FEE_PERCENT = 5;
 export const USE_MOCK = true;
 
 // Telegram numeric user IDs treated as Admins when running inside real Telegram
-export const MOCK_ADMIN_IDS: number[] = [100001, 100002];
+export const MOCK_ADMIN_IDS: number[] = [9105945858];
